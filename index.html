@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Caminata en pendiente</title>
+<meta name="description" content="Temporizador de caminata en trotadora o walking pad, con o sin inclinación: eliges de 15 a 60 minutos y la rutina se reparte sola. Incline walk timer, ES/EN.">
+<meta property="og:title" content="Caminata en pendiente · Incline Walk">
+<meta property="og:description" content="Eliges los minutos y la montaña se arma sola. / Pick your minutes and the mountain builds itself.">
+<meta property="og:image" content="https://alexadarks.github.io/caminata-en-pendiente/ejemplos/vista-previa-social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--sky:#ff9f7d;--wine:#4d0f31;--deep:#380822;--rose:#7a2350;--ink:#330720;--paper:#fff1ea;--soft:#f3c4b8;--sun:#ffdc45;--d:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-bottom:110px}
+body{margin:0;background:var(--wine);color:var(--paper);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:104px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--d);font-weight:700;line-height:1.05}
+h2{font-size:34px}h3{font-size:24px}
+.in{max-width:1080px;margin:auto;padding-inline:max(16px,4vw)}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.sky{background:linear-gradient(#ff8a6c,#ffb48f);color:var(--ink);padding-top:18px}
+.sky :focus-visible{outline-color:var(--ink)}
+h1{font-size:32px}.tl{display:flex;justify-content:space-between;align-items:center;gap:12px}.lg{display:flex;background:#ffd2bd;border-radius:22px;overflow:hidden;flex:none}.lg button{background:none;padding:0 14px;font-weight:600}.lg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:8px}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:26px;line-height:1}
+.step output{font:700 60px/1 var(--d);min-width:62px;text-align:center;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:0 13px;border-radius:22px;background:#ffd2bd;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.run{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:4px}
+.run b{font:700 84px/.9 var(--d);font-variant-numeric:tabular-nums}
+.run p{text-align:right;font-weight:600;line-height:1.3}
+#mt{display:block;width:100%;height:clamp(200px,28vw,290px)}
+</style>
+<header class="sky">
+ <div class="in">
+  <div class="tl"><h1 data-en="Incline Walk">Caminata en pendiente</h1><div class="lg" role="group" aria-label="Idioma / Language"><button data-l="es">ES</button><button data-l="en">EN</button></div></div>
+  <div id="setup" class="pick">
+   <div class="step"><button id="less" aria-label="Quitar 1 minuto">−</button><output id="tot">40</output><span>min</span><button id="more" aria-label="Agregar 1 minuto">+</button></div>
+   <div class="chips" id="pre"></div><div class="chips" id="terr" role="group"></div>
+  </div>
+  <div id="live" class="run" hidden><b id="clock">0:00</b><p><span id="gone"></span><br><span id="left"></span></p></div>
+ </div>
+ <svg id="mt" role="img" aria-label="Perfil de inclinación de la rutina"></svg>
+</header>
+<style>
+.now{padding-block:16px 34px}
+.now .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.now h2{font-size:38px}
+.nums{display:grid;grid-template-columns:1.35fr 1fr;gap:8px 20px;margin-top:8px}
+.nums b{display:block;font:700 clamp(48px,14vw,84px)/.95 var(--d);color:var(--sun);font-variant-numeric:tabular-nums;white-space:nowrap}
+.nums span{color:var(--soft)}
+.tip{margin-top:10px;max-width:62ch}
+.move{display:grid;grid-template-columns:128px 1fr;gap:16px;align-items:center;margin-top:18px;background:var(--rose);border-radius:18px;overflow:hidden}
+.move svg{display:block;width:100%;height:152px;background:#ffc9b3}
+.move div{padding:12px 14px 12px 0}
+.move small{font-size:15px;color:#ffd9cd;font-weight:600}
+.next{margin-top:14px;color:var(--soft)}
+@media(min-width:760px){.grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}.move{margin:0;grid-template-columns:180px 1fr}.move svg{height:210px}}
+</style>
+<section class="now in">
+ <div class="grid">
+  <div>
+   <div class="top"><h2 id="bn"></h2><span id="bd"></span></div>
+   <div class="nums"><div><b id="sp"></b><span id="un">km/h</span></div><div id="icb"><b id="ic"></b><span data-en="incline">inclinación</span></div></div>
+   <p class="tip" id="tip"></p>
+  </div>
+  <div class="move"><svg id="fig" viewBox="-46 -128 92 142" aria-hidden="true"></svg><div><small id="ml"></small><h3 id="mn"></h3><p id="mt2"></p></div></div>
+ </div>
+ <p class="next" id="nx" aria-live="polite"></p>
+</section>
+<style>
+.plan{background:var(--deep);padding-block:36px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 8px;border:0;padding:0}
+.seg button{border-radius:12px;background:var(--rose);padding:8px 6px;line-height:1.2;font-weight:600;font-size:16px}
+.seg button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.snd{display:flex;flex-wrap:wrap;gap:4px 24px;margin-bottom:22px}
+.snd label{display:flex;align-items:center;gap:10px;min-height:44px}.snd input{width:22px;height:22px;accent-color:var(--sun)}
+#list{list-style:none;margin:14px 0 0;padding:0}
+#list button{display:grid;grid-template-columns:92px 1fr;gap:2px 12px;width:100%;text-align:left;background:none;padding:12px 0;border-top:1px solid var(--rose);border-radius:0}
+#list .t{white-space:nowrap;font:600 18px/1.5 var(--d);font-variant-numeric:tabular-nums;color:var(--soft)}
+#list strong{font:700 23px/1.15 var(--d)}
+#list .v,#list .m{grid-column:2;font-size:16px;line-height:1.4}#list .m{color:var(--soft)}
+#list .bar{grid-column:2;height:7px;border-radius:4px;background:var(--soft);margin-top:6px}
+#list .on strong,#list .on .t{color:var(--sun)}#list .on .bar{background:var(--sun)}
+</style>
+<section class="plan"><div class="in">
+ <h2 id="h2r"></h2>
+ <div class="seg" id="mode" role="group" aria-label="Uso de mancuernas"></div>
+ <div id="spw" hidden><p style="margin-top:12px;font-weight:600" data-en="How much room do you have on the sides?">¿Cuánto espacio tienes a los lados?</p><div class="seg" id="sp2" role="group" style="grid-template-columns:1fr 1fr;margin-top:8px"></div></div>
+ <div class="snd"><label><input type="checkbox" id="beep" checked><span data-en="Beeps">Pitidos</span></label><label><input type="checkbox" id="voice" checked><span data-en="Voice cues">Voz que avisa los cambios</span></label></div>
+ <p style="color:var(--soft)" data-en="Tap a block to jump to it.">Toca un bloque para saltar a él.</p>
+ <ol id="list"></ol>
+</div></section>
+<style>
+.ex{padding-block:36px}
+#exs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:16px}
+#exs .move{margin:0;grid-template-columns:112px 1fr}#exs .move svg{height:150px}
+#exs p{font-size:16px;line-height:1.4;margin-top:4px}
+.safe{background:var(--sky);color:var(--ink);padding-block:34px}
+.safe ul{margin:12px 0 0;padding-left:20px;max-width:66ch}.safe li{margin-bottom:8px}
+.dock{position:fixed;inset:auto 0 0;background:var(--deep);border-top:1px solid var(--rose);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+.dock div{max-width:560px;margin:auto;display:grid;grid-template-columns:auto 1fr auto;gap:8px}
+.dock button{height:60px;border-radius:30px;background:var(--rose);padding:0 16px;font-weight:600;font-size:16px}
+.dock #go{background:var(--sun);color:var(--ink);font:700 26px/1 var(--d)}
+</style>
+<section class="ex in"><h2 data-en="Nine arm moves, front and side">Nueve ejercicios, al frente y a los lados</h2><p style="color:var(--soft);margin-top:6px;max-width:62ch" data-en="Optional. Choose them under your routine only if your treadmill and your doctor allow it.">Opcionales. Actívalos en tu rutina solo si tu trotadora y tu salud lo permiten.</p><div id="exs"></div></section>
+<section class="safe"><div class="in"><h2 data-en="Before you step on">Antes de subirte</h2><ul>
+ <li data-en="This routine is demanding. With incline it goes up to 10, and it is not for everyone. If you have an injury or a medical condition, are pregnant or haven&#39;t trained in a while, talk to a health professional first.">Esta rutina es exigente. Con pendiente llega hasta inclinación 10, y no está hecha para todas las personas. Si tienes una lesión, una condición médica, estás embarazada o llevas tiempo sin entrenar, consulta antes con un profesional de salud.</li>
+ <li data-en="The speeds are a reference. Lower the speed or the incline whenever you need to.">Las velocidades son una referencia. Baja velocidad o inclinación cuando lo necesites.</li>
+ <li data-en="Stop if you feel dizzy, have chest pain or are unusually short of breath.">Para si sientes mareo, dolor en el pecho o falta de aire fuera de lo normal.</li>
+ <li data-en="If your treadmill has a safety key, clip it to your clothes. It is what stops the belt if you fall.">Si tu trotadora trae llave de seguridad, engánchala a tu ropa. Es lo que detiene la banda si te caes.</li>
+ <li data-en="Using a walking pad? Choose “Flat” and stay under its top speed. If it has no handrails, walk without dumbbells and keep the space behind you clear.">¿Tienes un walking pad? Elige «En plano» y no pases su velocidad máxima. Si no tiene pasamanos, camina sin mancuernas y deja espacio libre detrás.</li>
+ <li data-en="Using dumbbells on a moving belt raises the risk of losing your balance, and some manufacturers advise against it. Check your treadmill&#39;s manual. If in doubt, choose “No dumbbells”.">Usar mancuernas sobre la banda aumenta el riesgo de perder el equilibrio, y algunos fabricantes no lo recomiendan. Revisa el manual de tu trotadora. Si dudas, elige «Sin mancuernas».</li>
+ <li data-en="Side moves come up only in the slower blocks. Do them only if your hands clear the handrails and the wall.">Los laterales aparecen solo en los tramos más lentos. Hazlos si tus manos no chocan con los pasamanos ni la pared.</li>
+ <li data-en="If you use them: 1 to 2 lb (0.5 to 1 kg) each, never more than 3 lb (1.4 kg), kept at hand height. If they are on the floor, stop the belt to pick them up.">Si las usas: de 0,5 a 1 kg cada una, nunca más de 1,4 kg (3 libras), a la altura de la mano. Si están en el suelo, detén la banda para tomarlas.</li>
+</ul><p style="margin-top:20px"><span data-en="Created by">Creado por</span> <a href="https://github.com/alexadarks" target="_blank" rel="noopener" style="color:inherit;font-weight:600">Alexa Ramírez</a></p></div></section>
+<nav class="dock" aria-label="Controles"><div><button id="end">Reiniciar</button><button id="go">Empezar</button><button id="skip" data-en="Skip">Saltar</button></div></nav>
+<script>
+{
+let lang='es';try{lang=localStorage.getItem('caminata-pub1:lang')||(/^es/i.test(navigator.language||'es')?'es':'en')}catch{}
+const L=(a,b)=>lang==='en'?b:a;
+const $=i=>document.getElementById(i),KEY='caminata-pub1',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// Brazo: [hombro, codo] en grados, 0 = colgando, positivo = hacia adelante. a = inicio, b = final
+const EX={
+ martillo:{n:'Curl martillo alternado',a:[0,12],b:[4,132],alt:1,d:'Palmas mirándose. Sube una mancuerna al hombro y luego la otra, con los codos pegados a las costillas.'},
+ braceo:{n:'Braceo de potencia',a:[-42,88],b:[38,95],alt:1,d:'Codos en 90°. Balancea los brazos adelante y atrás al ritmo de tus pasos, rozando la cintura.'},
+ golpe:{n:'Golpe frontal corto',a:[-18,135],b:[78,14],alt:1,d:'Desde el pecho, empuja una mano al frente y vuelve. No estires el codo por completo.'},
+ press:{n:'Press de hombros cerrado',a:[48,122],b:[168,10],alt:0,d:'Palmas mirándose y codos al frente. Empuja hacia arriba y baja lento hasta el mentón.'},
+ frontal:{n:'Elevación frontal alternada',a:[4,6],b:[84,6],alt:1,d:'Sube un brazo al frente hasta la altura del hombro. Bájalo en dos pasos, sin balancear la espalda.'},
+ triceps:{n:'Patada de tríceps',a:[-48,88],b:[-52,6],alt:0,d:'Codos atrás y pegados al cuerpo. Estira solo el antebrazo hacia atrás y vuelve.'}
+};
+const EXE={martillo:['Alternating hammer curl','Palms facing each other. Lift one dumbbell to your shoulder, then the other, elbows close to your ribs.'],braceo:['Power arm swing','Elbows at 90°. Swing your arms back and forth with your steps, brushing your waist.'],golpe:['Short front punch','From your chest, push one hand forward and come back. Don\'t lock your elbow.'],press:['Close shoulder press','Palms facing each other, elbows forward. Push up and lower slowly to chin height.'],frontal:['Alternating front raise','Raise one arm in front to shoulder height. Lower it over two steps without swinging your back.'],triceps:['Triceps kickback','Elbows back and close to your body. Extend only the forearm backward and return.']};
+for(const k in EXE){const x=EX[k],n=x.n,d=x.d;Object.defineProperties(x,{n:{get:()=>L(n,EXE[k][0]),enumerable:true},d:{get:()=>L(d,EXE[k][1]),enumerable:true}})}
+EX.lateral={v:'f',end:1,a:[7,5],b:[86,3],alt:0,get n(){return L('Elevación lateral','Lateral raise')},get d(){return L('Codos apenas flexionados. Sube los brazos a los lados hasta la altura de los hombros y baja lento.','Elbows slightly bent. Raise your arms out to the sides to shoulder height and lower slowly.')}};
+EX.codos={v:'f',end:1,fs:5,a:[10,0],b:[84,0],alt:0,get n(){return L('Lateral con codos en 90°','Bent-arm lateral raise')},get d(){return L('Codos doblados y antebrazos al frente. Sube los codos a los lados hasta la altura de los hombros.','Elbows bent, forearms forward. Lift your elbows out to the sides to shoulder height.')}};
+EX.abierto={v:'f',a:[78,100],b:[166,8],alt:0,get n(){return L('Press de hombros abierto','Open shoulder press')},get d(){return L('Codos abiertos a los lados y manos arriba. Empuja hacia el techo y baja hasta la altura de las orejas.','Elbows out to the sides, hands up. Push toward the ceiling and lower to ear height.')}};
+const FREE={get n(){return L('Manos libres','Hands free')},a:[-30,70],b:[30,80],alt:1};
+const G={sub:['martillo','braceo','golpe'],rec:['press','frontal','triceps']},GL={sub:G.sub,rec:['lateral','press','codos','abierto','frontal','triceps']};
+const K={
+ cal:{n:'Calentamiento',s:'4.5–5.0',i:2,g:0,d:'Paso firme, braceo activo y postura erguida.'},
+ sub:{n:'Subida sostenida',s:'5.5–6.0',i:6,g:'sub',d:'Pasos más cortos y rápidos. No te cuelgues de los pasamanos.'},
+ re1:{n:'Recuperación activa',s:'5.0',i:2,g:'rec',d:'Baja las pulsaciones sin detener la marcha.'},
+ pic:{n:'Pico de montaña',s:'5.5–6.2',i:10,g:0,d:'El tramo de mayor gasto. Si sientes tensión en pantorrillas o lumbar, baja a 8.'},
+ pi2:{n:'Segundo pico',s:'5.5–6.0',i:8,g:0,d:'Otra subida fuerte, un poco más amable que la primera.'},
+ re2:{n:'Recuperación activa',s:'5.0',i:4,g:'rec',d:'Respira profundo y mantén el paso.'},
+ rem:{n:'Remate en pendiente',s:'5.8–6.5',i:8,g:'sub',d:'Ritmo constante, sin dar saltos.'},
+ enf:{n:'Enfriamiento',s:'3.5–4.0',i:0,g:0,d:'Baja el ritmo de a poco antes de pulsar STOP.'}
+};
+const KE={cal:['Warm-up','Steady step, active arms and tall posture.'],sub:['Steady climb','Shorter, quicker steps. Don\'t hang on the handrails.'],re1:['Active recovery','Let your heart rate come down without stopping.'],pic:['Mountain peak','The hardest stretch. If your calves or lower back feel tight, drop to 8.'],pi2:['Second peak','Another strong climb, a little kinder than the first.'],re2:['Active recovery','Breathe deep and keep your step.'],rem:['Incline finisher','Steady rhythm, no bouncing.'],enf:['Cool-down','Slow down little by little before you press STOP.']};
+const mph=s=>s.split('–').map(v=>(v*.621371).toFixed(1)).join('–'),sp=s=>L(s,mph(s)),un=()=>L('km/h','mph');
+const KF={cal:['Calentamiento','Warm-up','3.0–4.0',1.5,'Paso cómodo, brazos sueltos y postura erguida.','Comfortable step, loose arms and tall posture.'],sub:['Ritmo sostenido','Steady pace','4.8–5.3',6,'Pasos cortos y rápidos. Mira al frente, no a la banda.','Short, quick steps. Look ahead, not at the belt.'],re1:['Recuperación activa','Active recovery','4.0–4.3',3,'Baja las pulsaciones sin detener la marcha.','Let your heart rate come down without stopping.'],pic:['Pico de ritmo','Fastest pace','5.5–6.0',10,'El tramo más rápido, siempre caminando. Si no llegas a esta velocidad, usa la máxima que te resulte cómoda.','The fastest stretch, always walking. If you can\'t reach this speed, use the fastest one that feels comfortable.'],pi2:['Segundo pico','Second peak','5.3–5.8',8.5,'Otro tramo rápido, un poco más amable que el primero.','Another fast stretch, a little kinder than the first.'],re2:['Recuperación activa','Active recovery','4.0–4.3',3,'Respira profundo y mantén el paso.','Breathe deep and keep your step.'],rem:['Remate','Finisher','5.0–5.5',7,'Ritmo constante, sin trotar.','Steady rhythm, no jogging.'],enf:['Enfriamiento','Cool-down','2.5–3.0',0,'Baja el ritmo de a poco antes de pulsar STOP.','Slow down little by little before you press STOP.']};
+const inc=b=>flat?'':`, ${L('inclinación','incline')} ${b.i}`;
+const MODES=[['no','Sin mancuernas','No dumbbells'],['rec','Solo en recuperación','Recovery only'],['all','Subidas y recuperación','Climbs and recovery']];
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),mm=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let flat=false,side=true,T=40,mode='no',base=0,t0=0,started=false,P=[],last={},arm=0,W=360,lock=null,ac=null;
+const E=()=>Math.min(base+(t0?(Date.now()-t0)/1000:0),T*60);
+
+function build(){
+ const w=cl(Math.round(T/8),3,6),c=cl(Math.round(T/10),3,5),rest=(T-w-c)*60;
+ const mid=T>45?[['sub',8],['re1',3],['pic',8],['re2',3],['pi2',6],['re2',3],['rem',7]]:[['sub',8],['re1',3],['pic',10],['re2',3],['rem',7]];
+ const sum=mid.reduce((a,m)=>a+m[1],0),D=mid.map(m=>Math.max(60,Math.round(rest*m[1]/sum/30)*30));
+ D[2]+=rest-D.reduce((a,b)=>a+b,0);
+ let t=0;const n={sub:0,rec:0};
+ P=[['cal',w*60],...mid.map((m,i)=>[m[0],D[i]]),['enf',c*60]].map(([k,d])=>{
+  const f=KF[k],b=flat?{...K[k],k,i:0,h:f[3],s:f[2],n:L(f[0],f[1]),t,d,tip:L(f[4],f[5]),ex:[]}:{...K[k],k,h:K[k].i,n:L(K[k].n,KE[k][0]),t,d,tip:L(K[k].d,KE[k][1]),ex:[]};b.lab=flat?sp(b.s).split('–').pop():b.i;
+  if(b.g&&(mode==='all'||mode==='rec'&&b.g==='rec'))for(let j=0;j*60+40<=d;j++){const g=(side?GL:G)[b.g];b.ex.push(g[n[b.g]++%g.length])};
+  t+=d;return b});
+}
+const at=e=>{let i=P.findIndex(b=>e<b.t+b.d);return i<0?P.length-1:i};
+function moveAt(b,e){
+ const r=e-b.t,j=Math.floor(r/60),x=b.ex[j];
+ if(!b.ex.length)return{k:null,l:L('Sin mancuernas','No dumbbells'),n:FREE.n,d:b.k==='enf'?L('Suelta hombros y brazos.','Loosen your shoulders and arms.'):L('Codos en 90° y brazos al ritmo del paso.','Elbows at 90°, arms moving with your step.')};
+ if(x&&r%60<40)return{k:x,l:L('Mancuernas, ','Dumbbells, ')+Math.ceil(40-r%60)+' s',n:EX[x].n,d:EX[x].d};
+ const y=b.ex[j+1];
+ return{k:'soft',l:L('Descansa los brazos, ','Rest your arms, ')+Math.ceil(Math.min(60-r%60,b.d-r))+' s',n:L('Braceo suave','Easy arm swing'),d:y?L('Sigue: ','Next: ')+EX[y].n+'.':L('Termina el bloque con las mancuernas abajo.','Finish the block with the dumbbells down.')};
+}
+// Figura de perfil. ph = fase del paso
+function fig(x,ph,q,wt){
+ const R=Math.PI/180,pt=(p,a,l)=>[p[0]+Math.sin(a*R)*l,p[1]+Math.cos(a*R)*l],s=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+ const leg=f=>{const h=[0,-48],t=24*Math.sin(f)+6,k=pt(h,t,24),b=10+42*Math.max(0,Math.cos(f)),a=pt(k,t-b,23);return[h,k,a,[a[0]+8,a[1]+1]]};
+ const l1=leg(ph),l2=leg(ph+Math.PI),dy=-Math.max(l1[2][1],l2[2][1])-3;
+ const ar=m=>{const S=[2,-79],u=x.a[0]+(x.b[0]-x.a[0])*m,f=x.a[1]+(x.b[1]-x.a[1])*m,e=pt(S,u,17),h=pt(e,u+f,16);return{l:[S,e,h],h,r:-(u+f)}};
+ const A=ar(q),B=ar(x.alt?1-q:q);
+ const pl=(p,c,w)=>`<polyline points="${s(p)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const db=o=>wt?`<g transform="translate(${o.h[0].toFixed(1)} ${o.h[1].toFixed(1)}) rotate(${o.r.toFixed(0)})"><path d="M-8 0H8" stroke="#330720" stroke-width="3"/><rect x="-11" y="-5" width="5" height="10" rx="1.5" fill="#330720"/><rect x="6" y="-5" width="5" height="10" rx="1.5" fill="#330720"/></g>`:'';
+ const sh=l=>pl(l.slice(2),'#fff',6);
+ return`<g transform="translate(0 ${dy.toFixed(1)})">${pl(l2.slice(0,3),'#4a1236',9)}${sh(l2)}${pl(B.l,'#a85a3c',6)}${db(B)}${pl(l1.slice(0,3),'#6b1c4c',10)}${sh(l1)}<path d="M0 -50L2 -76" stroke="#ffdc45" stroke-width="15" stroke-linecap="round"/><path d="M0 -95Q-13 -97 -12 -82" stroke="#330720" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M3 -84V-90" stroke="#b9694a" stroke-width="6"/><circle cx="5" cy="-96" r="8.5" fill="#c97a57"/><path d="M-4 -93A9.500 9.500 0 0 1 12 -102Q4 -101 3 -95Q0 -90 -4 -93Z" fill="#330720"/>${pl(A.l,'#c97a57',6.5)}${db(A)}</g>`;
+}
+// Figura de frente, para los laterales
+function figF(x,ph,q,wt){
+ const R=Math.PI/180,s=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),pl=(p,c,w)=>`<polyline points="${s(p)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const dy=-3-1.5*Math.abs(Math.sin(ph)),u=(x.a[0]+(x.b[0]-x.a[0])*q)*R,f=u+(x.a[1]+(x.b[1]-x.a[1])*q)*R;
+ const leg=(k,c)=>{const l=Math.max(0,Math.sin(ph)*k)*9;return pl([[k*5,-48],[k*6.5,-25-l*.5],[k*6,-3-l]],c,9.5)+pl([[k*6,-1-l],[k*8,-l]],'#fff',6.5)};
+ const arm=k=>{const S=[k*10,-78],e=[S[0]+k*Math.sin(u)*15,S[1]+Math.cos(u)*15],h=x.fs?[e[0]+k*1.5,e[1]+x.fs]:[e[0]+k*Math.sin(f)*14,e[1]+Math.cos(f)*14];
+  return pl([S,e,h],'#c97a57',6.5)+(!wt?'':x.end?`<circle cx="${h[0].toFixed(1)}" cy="${h[1].toFixed(1)}" r="5.5" fill="#330720"/><circle cx="${h[0].toFixed(1)}" cy="${h[1].toFixed(1)}" r="1.8" fill="#7a2350"/>`:`<g transform="translate(${h[0].toFixed(1)} ${h[1].toFixed(1)})"><path d="M-8 0H8" stroke="#330720" stroke-width="3"/><rect x="-11" y="-5" width="5" height="10" rx="1.5" fill="#330720"/><rect x="6" y="-5" width="5" height="10" rx="1.5" fill="#330720"/></g>`)};
+ return`<g transform="translate(0 ${dy.toFixed(1)})"><path d="M7 -98Q15 -95 12 -84" stroke="#330720" stroke-width="5" fill="none" stroke-linecap="round"/>${leg(-1,'#5b173f')}${leg(1,'#6b1c4c')}<path d="M-6 -75H6L4.500 -52H-4.500Z" fill="#ffdc45" stroke="#ffdc45" stroke-width="8" stroke-linejoin="round"/><path d="M0 -84V-90" stroke="#b9694a" stroke-width="6"/><circle cy="-96" r="8.500" fill="#c97a57"/><path d="M-9.500 -93A9.800 9.800 0 1 1 9.500 -93Q8 -99 2 -101Q-6 -99 -9.500 -93Z" fill="#330720"/>${arm(-1)}${arm(1)}</g>`;
+}
+const beltF='<rect x="-24" y="0" width="48" height="7" rx="3.500" fill="#330720"/>';
+const pic=(x,ph,q,wt,i)=>x.v?beltF+figF(x,ph,q,wt):belt(i)+fig(x,ph,q,wt);
+const belt=i=>`<g transform="rotate(${-i*.9})"><rect x="-60" y="0" width="120" height="7" rx="3.500" fill="#330720"/></g>`;
+
+// Montaña
+let H=220;const yy=i=>H-34-i*(H-150)/10;
+function mount(){
+ const s=$('mt');W=s.clientWidth||360;H=s.clientHeight||220;s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const X=t=>t/(T*60)*W;let d=`M0 ${yy(P[0].h)}`;
+ P.forEach((b,i)=>{const x2=X(b.t+b.d),n=P[i+1],r=Math.min(14,W*.018);if(n)d+=`L${x2-r} ${yy(b.h)}C${x2} ${yy(b.h)} ${x2} ${yy(n.h)} ${x2+r} ${yy(n.h)}`;else d+=`L${W} ${yy(b.h)}`});
+ const rg=(h,c,k)=>{let p=`M0 ${H}`;for(let i=0;i<=60;i++){const u=i/60;p+=`L${u*W} ${H-h*(.55+.28*Math.sin(u*9+k)+.17*Math.sin(u*21+k*2))}`}return`<path d="${p}L${W} ${H}Z" fill="${c}"/>`};
+ s.innerHTML=`<circle cx="${W*.8}" cy="${H*.3}" r="${H*.17}" fill="#ffe68a"/>${rg(H*.78,'#f78d74',1)}${rg(H*.58,'#dd6468',3.2)}<path d="${d}V${H}H0Z" fill="#4d0f31"/><clipPath id="cp"><rect id="cr" width="0" height="${H}"/></clipPath><path d="${d}" fill="none" stroke="#ffdc45" stroke-width="6" clip-path="url(#cp)"/>`+
+ P.map((b,i)=>{const w=X(b.d),c=X(b.t)+w/2,y=yy(b.h);return(w>(flat?24:17)?`<text x="${c}" y="${y+21}" text-anchor="middle" fill="#fff1ea" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="18">${b.lab}</text>`:'')+(b.ex.length?`<g transform="translate(${c} ${H-9})" fill="#ffdc45"><rect x="-8" y="-5" width="4" height="10" rx="1"/><rect x="4" y="-5" width="4" height="10" rx="1"/><rect x="-5" y="-1.500" width="10" height="3"/></g>`:'')+`<rect x="${X(b.t)}" width="${w}" height="${H}" fill="transparent" data-i="${i}" style="cursor:pointer"/>`}).join('')+`<g id="me" pointer-events="none"></g>`;
+}
+function ridge(e){const i=at(e),b=P[i],X=t=>t/(T*60)*W,x=X(e),r=Math.min(14,W*.018);let y=yy(b.h);
+ const mix=(a,c,u)=>{u=cl(u,0,1);u=u*u*(3-2*u);return a+(c-a)*u},x2=X(b.t+b.d),x1=X(b.t);
+ if(P[i+1]&&x>x2-r)y=mix(yy(b.h),yy(P[i+1].h),(x-x2+r)/(2*r));else if(i&&x<x1+r)y=mix(yy(P[i-1].h),yy(b.h),(x-x1+r)/(2*r));
+ return[x,y]}
+
+function list(){
+ $('list').innerHTML=P.map((b,i)=>{const u=[...new Set(b.ex)].map(k=>EX[k].n.toLowerCase()).join(', ');
+ return`<li><button data-i="${i}"><span class="t">${mm(b.t)}–${mm(b.t+b.d)}</span><strong>${b.n}</strong><span class="v">${sp(b.s)} ${un()}${inc(b)}</span><span class="m">${u?L('Mancuernas: ','Dumbbells: ')+u:FREE.n}</span><span class="bar" style="width:${b.d/Math.max(...P.map(p=>p.d))*100}%"></span></button></li>`}).join('');
+ $('tot').textContent=T;$('icb').hidden=flat;$('spw').hidden=mode==='no';document.querySelectorAll('#sp2 button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.s==='1')===side));document.querySelector('h1').textContent=flat?L('Caminata en plano','Flat Walk'):L('Caminata en pendiente','Incline Walk');document.querySelectorAll('#terr button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.f==='1')===flat));$('mt').setAttribute('aria-label',flat?L('Perfil de velocidad de la rutina','Speed profile of the workout'):L('Perfil de inclinación de la rutina','Incline profile of the workout'));$('h2r').textContent=L(`Tu rutina de ${T} minutos`,`Your ${T}-minute routine`);
+ document.querySelectorAll('#pre button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===T));
+ document.querySelectorAll('#mode button').forEach(b=>{const m=MODES.find(m=>m[0]===b.dataset.m);b.textContent=flat&&m[0]==='all'?L('Ritmo y recuperación','Pace and recovery'):L(m[1],m[2]);b.setAttribute('aria-pressed',b.dataset.m===mode)});
+ last={};
+}
+const set=(i,v)=>{const e=$(i);if(e.textContent!==v)e.textContent=v};
+function tone(f,d=.14,w=0){if(!$('beep').checked||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.frequency.value=f;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}}
+function say(t){if(!$('voice').checked)return;try{const s=self.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);const v=s.getVoices();u.voice=lang==='en'?v.find(x=>/^en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null:v.find(x=>/es[-_](MX|US|CL|419)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null;u.lang=u.voice?.lang||L('es-MX','en-US');s.speak(u)}catch{}}
+function tick(){
+ const e=E(),i=at(e),b=P[i],m=moveAt(b,e),fin=e>=T*60,rem=b.t+b.d-e,n=P[i+1];
+ if(fin&&t0){base=T*60;t0=0;tone(880,.2);tone(1175,.4,.22);say(L('Rutina terminada. Pulsa stop cuando la banda esté lenta.','Workout done. Press stop once the belt is slow.'));wake(0);save()}
+ $('setup').hidden=started;$('live').hidden=!started;
+ set('clock',fin?L('Listo','Done'):mm(Math.ceil(rem)));set('gone',L('Llevas '+mm(e)+' en total',mm(e)+' done'));set('left',L('Quedan '+mm(T*60-e)+' en total',mm(T*60-e)+' to go'));
+ set('bn',fin?L('Rutina completa','Workout complete'):b.n);set('bd',mm(b.d)+' min');set('sp',sp(b.s));set('ic',''+b.i);
+ set('tip',fin?L(`Caminaste ${T} minutos. Detén la banda, estira pantorrillas y toma agua.`,`You walked ${T} minutes. Stop the belt, stretch your calves and drink water.`):b.tip);
+ set('ml',m.l);set('mn',m.n);set('mt2',m.d);
+ const take=n&&n.ex.length&&!b.ex.length,drop=n&&b.ex.length&&!n.ex.length;
+ set('nx',fin?'':n?`${L('Después','Next')}: ${n.n.toLowerCase()}, ${sp(n.s)} ${un()}${inc(n)}.`+(take?L(' Ten las mancuernas a mano.',' Have your dumbbells ready.'):drop?L(' Deja las mancuernas.',' Put the dumbbells down.'):''):L('Último bloque.','Last block.'));
+ set('go',fin?L('Otra vez','Again'):t0?L('Pausar','Pause'):started?L('Seguir','Resume'):L('Empezar','Start'));
+ if(Date.now()>arm)set('end',started?L('Terminar','End'):L('Reiniciar','Reset'));
+ $('end').disabled=!started;$('end').style.opacity=started?1:.45;
+ if(last.i!==i){document.querySelectorAll('#list button').forEach((x,j)=>x.classList.toggle('on',j===i));
+  if(t0){tone(660,.18);tone(990,.3,.2);say(`${b.n}. ${L('Velocidad','Speed')} ${sp(b.s).replace('–',L(' a ',' to ')).replace(/\.0/g,'').replace(/\./g,L(' punto ',' point '))}${flat?'':`. ${L('Inclinación','Incline')} ${b.i}`}. `+(b.ex.length?L('Con mancuernas. ','With dumbbells. ')+EX[b.ex[0]].n:FREE.n))}}
+ else if(t0&&last.k!==m.k){tone(780,.2);say(m.k&&m.k!=='soft'?m.n:L('Descansa los brazos','Rest your arms'))}
+ const c=Math.ceil(rem);if(t0&&c<=3&&c>0&&last.c!==c)tone(520,.1);
+ if(t0&&take&&c===15&&last.c!==15)say(L('Prepara las mancuernas','Get your dumbbells ready'));
+ if(t0&&drop&&c===15&&last.c!==15)say(L('En quince segundos, deja las mancuernas','In fifteen seconds, put the dumbbells down'));
+ last={i,k:m.k,c};
+ const[x,y]=ridge(e);$('cr').setAttribute('width',x);$('me').setAttribute('transform',`translate(${cl(x,18,W-18)} ${y-2}) scale(.72)`);
+}
+const cards=[];
+function draw(now){
+ const ph=still?.9:now/1000*5.4,b=P[at(E())],m=moveAt(b,E()),x=EX[m.k]||FREE;
+ const q=p=>still?1:(1-Math.cos(p/2))/2,qq=x===FREE||m.k==='braceo'||m.k==='golpe'?(still?1:(1-Math.sin(ph))/2):q(ph);
+ $('fig').innerHTML=pic(x,ph,qq,b.ex.length,b.i);
+ const mv=t0||!started;$('me').innerHTML=fig(x.v?FREE:x,mv?ph:.9,mv?(x.v?(1-Math.sin(ph))/2:qq):1,b.ex.length);
+ for(const c of cards)if(c.v)c.s.innerHTML=pic(c.x,ph,c.f?(still?1:(1-Math.sin(ph))/2):q(ph),1,3);
+}
+let lf=0;function loop(n){if(n-lf>38){lf=n;draw(n)}if(!still)requestAnimationFrame(loop)}
+async function wake(on){try{if(on)lock=await navigator.wakeLock?.request('screen');else{await lock?.release();lock=null}}catch{}}
+const state=()=>({T,mode,flat,side,e:E(),started,beep:$('beep').checked,voice:$('voice').checked,at:Date.now()});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{}}
+function re(){build();mount();list();tick();if(still)draw(0)}
+const setT=v=>{if(started)return;T=cl(v,15,60);re();save()};
+function jump(i){const run=t0;base=P[i].t;started=true;t0=run?Date.now():0;tick();if(still)draw(0);save();scrollTo({top:0,behavior:still?'auto':'smooth'})}
+function stop(){base=0;t0=0;started=false;arm=0;last={};wake(0);try{speechSynthesis.cancel()}catch{}re();save()}
+
+$('pre').innerHTML=[15,20,30,40,50,60].map(m=>`<button data-m="${m}">${m}</button>`).join('');
+const CK=Object.keys(EX);
+$('exs').innerHTML=CK.map(k=>`<article class="move"><svg viewBox="-46 -128 92 142" data-k="${k}" aria-hidden="true"></svg><div><h3></h3><p></p></div></article>`).join('');
+function tr(){document.documentElement.lang=lang;document.title=L('Caminata en pendiente','Incline Walk');document.querySelectorAll('[data-en]').forEach(e=>{e.dataset.es??=e.textContent;e.textContent=L(e.dataset.es,e.dataset.en)});document.querySelectorAll('.lg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
+ $('mode').innerHTML=MODES.map(m=>`<button data-m="${m[0]}"></button>`).join('');document.querySelectorAll('#exs .move').forEach((c,i)=>{const x=EX[CK[i]];c.querySelector('h3').textContent=x.n;c.querySelector('p').textContent=x.d});$('un').textContent=un();$('sp2').innerHTML=`<button data-s="1">${L('Bastante: frente y lados','Plenty: front and side')}</button><button data-s="0">${L('Poco: solo al frente','Little: front only')}</button>`;$('sp2').setAttribute('aria-label',L('Espacio a los lados','Room on the sides'));$('terr').innerHTML=`<button data-f="0">${L('Con pendiente','With incline')}</button><button data-f="1">${L('En plano','Flat')}</button>`;$('terr').setAttribute('aria-label',L('Tipo de trotadora','Type of treadmill'));
+ $('less').setAttribute('aria-label',L('Quitar 1 minuto','Remove 1 minute'));$('more').setAttribute('aria-label',L('Agregar 1 minuto','Add 1 minute'));$('mode').setAttribute('aria-label',L('Uso de mancuernas','Use of dumbbells'))}
+for(const b of document.querySelectorAll('.lg button'))b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem('caminata-pub1:lang',lang)}catch{}tr();re()};
+tr();
+const io=new IntersectionObserver(a=>a.forEach(r=>{cards.find(c=>c.s===r.target).v=r.isIntersecting}));
+document.querySelectorAll('#exs svg').forEach(s=>{const k=s.dataset.k;cards.push({s,x:EX[k],f:k==='braceo'||k==='golpe',v:true});io.observe(s)});
+$('terr').onclick=e=>{const b=e.target.closest('button');if(b&&!started){flat=b.dataset.f==='1';re();save()}};
+$('sp2').onclick=e=>{const b=e.target.closest('button');if(b){side=b.dataset.s==='1';re();save()}};
+$('less').onclick=()=>setT(T-1);$('more').onclick=()=>setT(T+1);
+$('pre').onclick=e=>{const b=e.target.closest('button');if(b)setT(+b.dataset.m)};
+$('mode').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;re();save()}};
+for(const i of['list','mt'])$(i).addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)jump(+b.dataset.i)});
+$('beep').onchange=$('voice').onchange=save;
+$('go').onclick=()=>{
+ try{ac=ac||new(self.AudioContext||self.webkitAudioContext)();ac.resume()}catch{}
+ if(E()>=T*60){stop();return}
+ if(t0){base=E();t0=0;wake(0);try{speechSynthesis.cancel()}catch{}}
+ else{if(!started)last={};started=true;t0=Date.now();wake(1);scrollTo({top:0,behavior:still?'auto':'smooth'})}
+ tick();save()};
+$('skip').onclick=()=>{const i=at(E());if(i<P.length-1)jump(i+1);else{base=T*60;if(t0)t0=Date.now();started=true;tick();save()}};
+$('end').onclick=()=>{if(E()>=T*60||Date.now()<arm)stop();else{arm=Date.now()+3000;set('end',L('¿Seguro?','Sure?'))}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else if(t0)wake(1)});
+const ro=new ResizeObserver(()=>{if(P.length){mount();tick();if(still)draw(0)}});
+function boot(d){
+ let s=d&&d.T?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(s){T=cl(+s.T||40,15,60);flat=!!s.flat;side=s.side!==false;mode=MODES.some(m=>m[0]===s.mode)?s.mode:'no';$('beep').checked=s.beep!==false;$('voice').checked=s.voice!==false;
+  if(s.started&&Date.now()-s.at<36e5&&s.e<T*60){started=true;base=+s.e||0}}
+ re();draw(0);ro.observe($('mt'));setInterval(tick,200);setInterval(()=>{if(t0)save()},5000);requestAnimationFrame(loop);
+}
+boot();
+}
+</script>
+</body>
+</html>
